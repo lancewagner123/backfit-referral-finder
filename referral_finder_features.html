@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Referral Finder — Feature Guide</title>
+<style>
+  :root {
+    --navy: #0d2a4d;
+    --blue: #1e88d6;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1b2a3a;
+    --muted: #5c6b7a;
+    --border: #dfe5ec;
+    --owned: #c99a1e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header { background: var(--navy); color: #fff; padding: 26px 24px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  header p { margin: 0; color: #b9c9db; font-size: 0.88rem; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px; }
+  section.panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  section.panel h2 {
+    font-size: 1.02rem;
+    color: var(--navy);
+    border-bottom: 2px solid var(--navy);
+    padding-bottom: 6px;
+    margin: 0 0 14px;
+  }
+  .feature { margin-bottom: 14px; }
+  .feature:last-child { margin-bottom: 0; }
+  .feature .fname { font-weight: 700; font-size: 0.92rem; color: var(--text); }
+  .feature .fdesc { font-size: 0.87rem; color: var(--muted); margin-top: 2px; }
+  .feature .fdesc b { color: var(--text); font-weight: 600; }
+  footer { text-align: center; padding: 18px; color: var(--muted); font-size: 0.78rem; }
+  .pill {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--owned);
+    color: #fff;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>BackFit Referral Finder — Feature Guide</h1>
+  <p>What each feature does and how to use it</p>
+</header>
+
+<main>
+
+  <section class="panel">
+    <h2>1. Finding a Location</h2>
+
+    <div class="feature">
+      <div class="fname">Two search buttons</div>
+      <div class="fdesc"><b>Find Nearest Location</b> searches every location. <b>Find Nearest BackFit-Owned or Core Affiliate Location</b> (gold) only searches BackFit-owned and core-affiliate locations, per service.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Address autocomplete</div>
+      <div class="fdesc">Start typing the customer's address and a dropdown of matching addresses appears — click one, or press <b>Enter</b> to pick the top match.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Enter-to-search</div>
+      <div class="fdesc">Press <b>Enter</b> in the name, address, or results-per-service field to run the search — no need to click the button.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Services &amp; results count</div>
+      <div class="fdesc">Check the services the customer needs and set how many results to show per service. Your last-used selections are remembered next time you open the app.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Real driving distance</div>
+      <div class="fdesc">Distances and drive times are calculated by an actual routing service, not a straight line. If routing is unavailable, results are labeled "straight-line" instead.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Grouped, ranked results</div>
+      <div class="fdesc">Services that return the identical set of locations are combined into one section. Each result shows a <b>★ Preferred</b> star and an ownership tier badge (BackFit-Owned / Core Affiliate / Affiliate).</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Map view</div>
+      <div class="fdesc">A map appears below the results showing the customer's address and every location shown, color-coded by ownership tier.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Copy &amp; Log buttons</div>
+      <div class="fdesc"><b>Copy</b> puts the location's name, address, and phone number on your clipboard, ready to paste into an email or text. <b>Log this referral</b> saves the referral to the tracking log below.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Address-match warning</div>
+      <div class="fdesc">If the address you typed couldn't be matched to an exact street number, the "Matched:" line turns red — double check it before relying on the results.</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Referral Tracking Log</h2>
+
+    <div class="feature">
+      <div class="fname">Automatic logging</div>
+      <div class="fdesc">Every time you click "Log this referral," the date, time, customer, service, location, and distance are saved to a running log stored in this browser.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Summary stats</div>
+      <div class="fdesc">A panel above the log table shows live totals: overall count, top locations, referrals by service, and referrals by month.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Search / filter</div>
+      <div class="fdesc">Type in the filter box above the log table to narrow it to matching customer, address, service, or location.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Edit &amp; delete entries</div>
+      <div class="fdesc">Use the row's <b>Edit</b> button to fix a customer's name or address, or <b>Delete</b> to remove a single entry (with a confirmation prompt).</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Export</div>
+      <div class="fdesc"><b>Export as HTML</b> or <b>Export as Text (CSV)</b> downloads the full log for backup, review, or import into a spreadsheet.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Import CSV</div>
+      <div class="fdesc">Brings a previously-exported CSV back into the log. Only ever adds — nothing existing is changed or removed — and rows already in the log are automatically skipped so re-importing the same file won't create duplicates.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Clear Log <span class="pill">safeguarded</span></div>
+      <div class="fdesc">Requires typing <b>CLEAR</b> to confirm, and automatically downloads a CSV backup first — an accidental click can't wipe the log.</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>3. Good to Know</h2>
+
+    <div class="feature">
+      <div class="fname">Fully portable</div>
+      <div class="fdesc">The app is a single HTML file — no install, no account, no internet required except for searching (geocoding, routing, and the map need a connection). Copy the file to any computer or phone and it works.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Mobile-friendly</div>
+      <div class="fdesc">The layout adapts to phone-width screens — forms, results, and the log all remain usable on a phone browser.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">Data freshness note</div>
+      <div class="fdesc">The footer shows the date the location list was last verified, so you can tell at a glance if you're looking at a stale copy.</div>
+    </div>
+
+    <div class="feature">
+      <div class="fname">The tracking log is per-browser</div>
+      <div class="fdesc">It's stored locally in whichever browser/computer you're using — it doesn't sync across devices. Export regularly to back it up or combine logs from multiple computers.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Guide for referral_finder.html — BackFit Health + Spine internal tool.
+</footer>
+
+</body>
+</html>

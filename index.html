@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BackFit Referral Finder</title>
+<style>
+  :root {
+    --navy: #0d2a4d;
+    --blue: #1e88d6;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1b2a3a;
+    --muted: #5c6b7a;
+    --border: #dfe5ec;
+    --owned: #c99a1e;
+    --core: #0f7a6b;
+    --affiliate: #9aa4b0;
+    --danger: #b0392f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 28px 24px;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.6rem; }
+  header p { margin: 0; color: #b9c9db; font-size: 0.88rem; }
+
+  main { max-width: 1000px; margin: 0 auto; padding: 24px; }
+
+  section.panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 22px;
+  }
+  section.panel h2 {
+    font-size: 1.1rem;
+    color: var(--navy);
+    margin: 0 0 16px;
+  }
+
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+  }
+  .field input[type="text"],
+  .field input[type="number"] {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 0.95rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    background: #fbfcfe;
+  }
+  .field input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .field-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .field-row .field { flex: 1; min-width: 180px; }
+
+  .address-field { position: relative; }
+  #addressSuggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.14);
+    z-index: 20;
+    max-height: 220px;
+    overflow-y: auto;
+    display: none;
+  }
+  .suggest-item {
+    padding: 8px 12px;
+    font-size: 0.83rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+  }
+  .suggest-item:last-child { border-bottom: none; }
+  .suggest-item:hover { background: #eaf3fb; }
+
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .checkbox-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fbfcfe;
+    cursor: pointer;
+  }
+  .checkbox-item input { margin-top: 3px; }
+  .checkbox-item .cname { font-weight: 700; font-size: 0.9rem; }
+  .checkbox-item .cdesc { font-size: 0.78rem; color: var(--muted); }
+
+  button {
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    padding: 11px 22px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: #176bb0; }
+  .btn-secondary { background: #eef2f6; color: var(--navy); }
+  .btn-secondary:hover { background: #e0e7ee; }
+  .btn-danger { background: #fdeceb; color: var(--danger); }
+  .btn-danger:hover { background: #f9dad7; }
+  .btn-gold { background: var(--owned); color: #fff; }
+  .btn-gold:hover { background: #ad8113; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-small { padding: 6px 12px; font-size: 0.78rem; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  #status-msg {
+    font-size: 0.88rem;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-top: 12px;
+    display: none;
+  }
+  #status-msg.error { display: block; background: #fdeceb; color: var(--danger); }
+  #status-msg.info { display: block; background: #eaf3fb; color: var(--navy); }
+
+  .service-block { margin-bottom: 28px; }
+  .service-block:last-child { margin-bottom: 0; }
+  .service-title {
+    font-size: 1rem;
+    color: var(--navy);
+    border-bottom: 2px solid var(--navy);
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+  }
+  .result-list { display: flex; flex-direction: column; gap: 10px; }
+  .result-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--affiliate);
+    border-radius: 10px;
+    background: #fbfcfe;
+  }
+  .result-card.preferred { border-left-color: var(--owned); background: #fffaf0; }
+  .result-card.preferred.core { border-left-color: var(--core); background: #f0faf8; }
+  .result-info .rank { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .result-info .rname { font-size: 1rem; font-weight: 700; margin: 2px 0; }
+  .result-info .raddr { font-size: 0.86rem; color: var(--text); }
+  .result-info .rphone { font-size: 0.86rem; color: var(--blue); font-weight: 600; margin-top: 2px; }
+  .result-info .rcompany { font-size: 0.76rem; color: var(--muted); }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .pill {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 2px 9px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .pill.owned { background: var(--owned); }
+  .pill.core-affiliate { background: var(--core); }
+  .pill.affiliate { background: var(--affiliate); }
+  .pill.preferred-star { background: var(--owned); }
+
+  .result-side { text-align: right; flex-shrink: 0; }
+  .result-side .dist { font-size: 1.05rem; font-weight: 700; color: var(--navy); }
+  .result-side .dist-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+  .result-actions { display: flex; gap: 6px; margin-top: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .result-actions button { white-space: nowrap; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr:last-child td { border-bottom: none; }
+  .log-table-wrap { overflow-x: auto; }
+
+  .log-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+  .log-count { font-size: 0.85rem; color: var(--muted); margin-left: auto; }
+  .log-row-actions { display: flex; gap: 6px; flex-wrap: nowrap; }
+  .edit-input {
+    width: 100%;
+    min-width: 110px;
+    padding: 4px 6px;
+    font-size: 0.82rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  .clear-confirm {
+    background: #fdeceb;
+    border: 1px solid #f3c8c3;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .clear-confirm p { margin: 0 0 10px; font-size: 0.85rem; color: var(--danger); font-weight: 600; }
+  .clear-confirm-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .clear-confirm-row input[type="text"] {
+    flex: 1;
+    min-width: 160px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.85rem;
+  }
+
+  .log-action-status { font-size: 0.85rem; color: var(--muted); margin: -6px 0 16px; }
+
+  .log-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat-box { background: #fbfcfe; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .stat-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin-bottom: 8px; }
+  .stat-total { font-size: 1.8rem; font-weight: 700; color: var(--navy); }
+  .stat-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .stat-list li { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; }
+  .stat-list li span { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stat-list li strong { color: var(--navy); flex-shrink: 0; }
+
+  .empty-note { color: var(--muted); font-size: 0.88rem; font-style: italic; }
+
+  footer { text-align: center; padding: 20px; color: var(--muted); font-size: 0.78rem; }
+
+  #resultsMap { height: 320px; border-radius: 10px; margin-top: 16px; overflow: hidden; border: 1px solid var(--border); display: none; }
+  .map-pin { border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 3px rgba(0,0,0,0.45); }
+  .map-pin-customer { background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+  .map-pin-owned { background: var(--owned); }
+  .map-pin-core { background: var(--core); }
+  .map-pin-affiliate { background: var(--affiliate); }
+  .map-pin-partner { background: var(--blue); }
+  .map-legend { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+  .map-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .map-legend .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  @media (max-width: 640px) {
+    main { padding: 14px; }
+    section.panel { padding: 16px; }
+    header { padding: 22px 16px; }
+    .checkbox-grid { grid-template-columns: 1fr; }
+    .field-row .field { min-width: 100%; }
+    .result-card { flex-direction: column; }
+    .result-side { text-align: left; margin-top: 10px; width: 100%; }
+    .result-actions { justify-content: flex-start; }
+    #resultsMap { height: 260px; }
+    .log-stats { grid-template-columns: 1fr 1fr; }
+    .log-count { margin-left: 0; }
+  }
+  @media (max-width: 400px) {
+    .log-stats { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.35rem; }
+  }
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+<body>
+
+<header>
+  <h1>BackFit Referral Finder</h1>
+  <p>Find the nearest BackFit &amp; referral-network locations for a customer, by service type</p>
+</header>
+
+<main>
+
+  <section class="panel">
+    <h2>1. Customer &amp; Search</h2>
+    <div class="field-row">
+      <div class="field">
+        <label for="customerName">Customer Name</label>
+        <input type="text" id="customerName" placeholder="e.g. Jane Doe" autocomplete="off">
+      </div>
+      <div class="field address-field">
+        <label for="customerAddress">Customer Physical Address</label>
+        <input type="text" id="customerAddress" placeholder="e.g. 123 Main St, Phoenix, AZ 85001" autocomplete="off">
+        <div id="addressSuggestions"></div>
+      </div>
+      <div class="field" style="max-width:140px;">
+        <label for="topX">Results per service</label>
+        <input type="number" id="topX" value="1" min="1" max="20">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Services Needed</label>
+      <div class="checkbox-grid">
+        <label class="checkbox-item">
+          <input type="checkbox" value="chiropractic" checked>
+          <span><span class="cname">Chiropractic</span><br><span class="cdesc">BackFit Chiro/Med/Rehab locations (owned, core-affiliate, or affiliate)</span></span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" value="medical">
+          <span><span class="cname">Medical</span><br><span class="cdesc">All BackFit locations — both Chiro/Med/Rehab and PT/Med</span></span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" value="rehab">
+          <span><span class="cname">Rehabilitation</span><br><span class="cdesc">BackFit Chiro/Med/Rehab locations (owned, core-affiliate, or affiliate)</span></span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" value="pt">
+          <span><span class="cname">Physical Therapy</span><br><span class="cdesc">BackFit PT/Med locations</span></span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" value="imaging">
+          <span><span class="cname">Diagnostic Imaging</span><br><span class="cdesc">Health Images (Range Medical referral partner)</span></span>
+        </label>
+        <label class="checkbox-item">
+          <input type="checkbox" value="painmgmt">
+          <span><span class="cname">Pain Management</span><br><span class="cdesc">MD Pain &amp; Denver Diagnostic Pain (Range Medical referral partners)</span></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="searchBtn">Find Nearest Location</button>
+      <button class="btn-gold" id="findOwnedBtn">Find Nearest BackFit-Owned or Core Affiliate Location</button>
+    </div>
+    <div id="status-msg"></div>
+  </section>
+
+  <section class="panel" id="resultsPanel" style="display:none;">
+    <h2>2. Results</h2>
+    <div id="resultsContainer"></div>
+    <div id="resultsMap"></div>
+    <div class="map-legend" id="mapLegend" style="display:none;">
+      <span><span class="sw" style="background:var(--navy);"></span> Customer address</span>
+      <span><span class="sw" style="background:var(--owned);"></span> BackFit-Owned</span>
+      <span><span class="sw" style="background:var(--core);"></span> Core Affiliate</span>
+      <span><span class="sw" style="background:var(--affiliate);"></span> Affiliate</span>
+      <span><span class="sw" style="background:var(--blue);"></span> Referral partner</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>3. Referral Tracking Log</h2>
+    <div class="log-actions">
+      <button class="btn-secondary btn-small" id="exportHtmlBtn">Export as HTML</button>
+      <button class="btn-secondary btn-small" id="exportCsvBtn">Export as Text (CSV)</button>
+      <button class="btn-secondary btn-small" id="importCsvBtn" title="Import a previously-exported CSV. Adds to the current log — nothing existing is changed or removed.">Import CSV</button>
+      <input type="file" id="importCsvFile" accept=".csv,text/csv" style="display:none;">
+      <button class="btn-danger btn-small" id="clearLogBtn">Clear Log</button>
+      <span class="log-count" id="logCount">0 referrals logged</span>
+    </div>
+    <div class="clear-confirm" id="clearConfirmPanel" style="display:none;">
+      <p id="clearConfirmMsg"></p>
+      <div class="clear-confirm-row">
+        <input type="text" id="clearConfirmInput" placeholder="Type CLEAR to confirm" autocomplete="off">
+        <button class="btn-danger btn-small" id="clearConfirmBtn" disabled>Confirm Clear</button>
+        <button class="btn-secondary btn-small" id="clearCancelBtn">Cancel</button>
+      </div>
+    </div>
+    <p class="log-action-status" id="logActionStatus" style="display:none;"></p>
+    <div class="log-stats" id="logStats" style="display:none;">
+      <div class="stat-box">
+        <div class="stat-title">Total</div>
+        <div class="stat-total" id="statTotal">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-title">Top Locations</div>
+        <ul class="stat-list" id="statLocationList"></ul>
+      </div>
+      <div class="stat-box">
+        <div class="stat-title">By Service</div>
+        <ul class="stat-list" id="statServiceList"></ul>
+      </div>
+      <div class="stat-box">
+        <div class="stat-title">By Month</div>
+        <ul class="stat-list" id="statMonthList"></ul>
+      </div>
+    </div>
+    <div class="field" style="max-width:360px;">
+      <input type="text" id="logFilterInput" placeholder="Filter by customer, address, service, or location..." aria-label="Filter tracking log" autocomplete="off">
+    </div>
+    <div class="log-table-wrap">
+      <table id="logTable">
+        <thead>
+          <tr>
+            <th>Date</th><th>Time</th><th>Customer</th><th>Customer Address</th><th>Service</th><th>Location</th><th>Company</th><th>Ownership</th><th>Distance</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="logTableBody"></tbody>
+      </table>
+    </div>
+    <p class="empty-note" id="logEmptyNote">No referrals logged yet. Select a location in your search results and click "Log this referral" to start tracking.</p>
+  </section>
+
+</main>
+
+<footer>
+  Geocoding via OpenStreetMap Nominatim. Driving distances via OSRM. Location data compiled from backfithealth.com, healthimages.com, mdpain.net, and denverdiagnosticpain.com. Tracking log is stored locally in this browser only — export regularly to back up.<br>
+  <span id="dataFreshnessNote"></span>
+</footer>
+
+<script>
+// ---------------------------------------------------------------------------
+// FUTURE IDEAS — not built, kept here so they aren't lost.
+//
+//   BATCH SEARCH (deferred 2026-08-11 per explicit request: "I do not want
+//   a batch search at this time. But keep it on an ideas list.")
+//     Let staff paste/upload a list of multiple customer addresses (+ desired
+//     services) and get results for all of them in one pass, instead of
+//     running the form once per customer. Would need: a multi-row input UI
+//     (or CSV upload, consistent with the existing log Import pattern),
+//     batched geocoding against Nominatim's 1 req/sec limit (so N addresses
+//     take N seconds minimum), one OSRM table call per customer (OSRM table
+//     is already one-to-many, not many-to-many, so this doesn't collapse
+//     into a single request), and a results view that groups by customer
+//     rather than by service. Main open question: whether results should
+//     still support one-click "Log this referral" per customer/service pair,
+//     which likely means reusing renderResults() per customer in a loop
+//     rather than a new rendering path.
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// DATA FRESHNESS — bump this whenever LOCATIONS below is regenerated/edited.
+// Shown to the user in the footer so a stale copy of this file is obvious.
+// ---------------------------------------------------------------------------
+const DATA_LAST_VERIFIED = "August 11, 2026";
+
+// ---------------------------------------------------------------------------
+// LOCATION DATA — pre-geocoded once via Nominatim (see geocode_all.ps1).
+//
+// TO UPDATE (add/remove/move a location, or fix a bad address):
+//   1. Edit the source list of locations in geocode_all.ps1 (or write a new
+//      one-off script following the same pattern) and re-run it — it calls
+//      Nominatim at 1 req/sec and prints lat/lon for each entry.
+//   2. Any entries that fail to geocode need a manual fallback query (see
+//      geocode_fixes*.ps1 in the project folder for examples of narrowing/
+//      broadening the query text until Nominatim returns a result).
+//   3. Copy the resulting lat/lon back into the matching LOCATIONS entry
+//      below (or add/remove an entry outright for openings/closures).
+//   4. Update DATA_LAST_VERIFIED above to today's date.
+// There is no live/automatic refresh — this is a static snapshot baked into
+// the file at edit time, by design (keeps the app working with zero backend
+// and zero ongoing hosting cost).
+//
+// categories: array of individual services, not the grouped facility banner.
+//   BackFit "Chiro/Med/Rehab" facilities -> chiropractic, medical, rehab
+//   BackFit "PT/Med" facilities           -> pt, medical
+//   Health Images                         -> imaging
+//   MD Pain / Denver Diagnostic Pain      -> painmgmt
+// ownership: owned | core-affiliate | affiliate | "" (n/a for non-BackFit companies)
+// ---------------------------------------------------------------------------
+const LOCATIONS = [
+  {id:"AZ-1",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"owned",name:"Chandler (Ray Rd)",addr:"1949 W Ray Rd #23, Chandler, AZ 85224",phone:"(877) 222-5348",lat:33.3189,lon:-111.8741665},
+  {id:"AZ-2",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"owned",name:"Chandler (Ocotillo Rd)",addr:"2815 E Ocotillo Rd, Ste 4, Chandler, AZ 85249",phone:"(877) 222-5348",lat:33.2471992,lon:-111.7931018},
+  {id:"AZ-3",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"affiliate",name:"Gilbert",addr:"754 S Val Vista Dr #105, Gilbert, AZ 85296",phone:"(877) 222-5348",lat:33.3366934,lon:-111.757054},
+  {id:"AZ-4",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"owned",name:"Queen Creek",addr:"21323 S Ellsworth Loop Rd #101, Queen Creek, AZ 85142",phone:"(877) 222-5348",lat:33.253815,lon:-111.6378248},
+  {id:"AZ-5",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"affiliate",name:"Mesa (Higley Rd)",addr:"5233 E Southern Ave #103, Mesa, AZ 85206",phone:"(877) 222-5348",lat:33.3920959,lon:-111.7177123},
+  {id:"AZ-6",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"owned",name:"Phoenix (Desert Ridge)",addr:"21001 N Tatum Blvd, Ste 78-1640, Phoenix, AZ 85050",phone:"(877) 222-5348",lat:33.6781378,lon:-111.9711105},
+  {id:"AZ-7",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"owned",name:"Phoenix (Arcadia)",addr:"2836 E Indian School Rd, Ste A8, Phoenix, AZ 85016",phone:"(877) 222-5348",lat:33.4955263,lon:-112.0198153},
+  {id:"AZ-8",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"affiliate",name:"Surprise",addr:"13733 N Prasada Pkwy, Surprise, AZ 85388",phone:"(623) 444-7100",lat:33.6092851,lon:-112.4129076},
+  {id:"AZ-9",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"owned",name:"Goodyear",addr:"3301 N Litchfield Rd, Goodyear, AZ 85395",phone:"(877) 222-5348",lat:33.484045,lon:-112.362214},
+  {id:"AZ-10",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"affiliate",name:"Phoenix (West / Thomas Rd)",addr:"3549 W Thomas Rd, Ste 103, Phoenix, AZ 85019",phone:"(877) 222-5348",lat:33.4799421,lon:-112.136011},
+  {id:"AZ-11",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"affiliate",name:"North Phoenix",addr:"2302 W Greenway Rd, Phoenix, AZ 85023",phone:"(877) 222-5348",lat:33.6254066,lon:-112.1080469},
+  {id:"AZ-12",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"affiliate",name:"Phoenix (McDowell Rd)",addr:"5120 W McDowell Rd, Phoenix, AZ 85035",phone:"(877) 222-5348",lat:33.4660554,lon:-112.169364},
+  {id:"AZ-13",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Mesa (Baseline Rd)",addr:"4210 E Baseline Rd, Mesa, AZ 85206",phone:"(877) 222-5348",lat:33.3797705,lon:-111.7420825},
+  {id:"AZ-14",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Glendale",addr:"6630 W Cactus Rd, Glendale, AZ 85304",phone:"(877) 222-5348",lat:33.5970812,lon:-112.2007998},
+  {id:"AZ-15",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Mesa (E Baseline Rd)",addr:"10861 E Baseline Rd, Mesa, AZ 85209",phone:"(877) 222-5348",lat:33.3782539,lon:-111.5996544},
+  {id:"AZ-16",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Phoenix (Greenway Rd)",addr:"4022 E Greenway Rd, Phoenix, AZ 85032",phone:"(877) 222-5348",lat:33.627162,lon:-111.9951146},
+  {id:"AZ-17",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Scottsdale (McDowell Rd)",addr:"8322 E McDowell Rd, Scottsdale, AZ",phone:"(877) 222-5348",lat:33.4663602,lon:-111.9020503},
+  {id:"AZ-18",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Scottsdale (Shea Blvd)",addr:"8670 E Shea Blvd, Scottsdale, AZ 85260",phone:"(877) 222-5348",lat:33.5852478,lon:-111.8925597},
+  {id:"AZ-19",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Sun Lakes",addr:"25229 S Sun Lakes Blvd, Sun Lakes, AZ 85248",phone:"(877) 222-5348",lat:33.2174153,lon:-111.8839552},
+  {id:"AZ-20",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Surprise (Bell Rd)",addr:"11340 W Bell Rd, Surprise, AZ 85378",phone:"(877) 222-5348",lat:33.640049,lon:-112.3040028},
+  {id:"AZ-21",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Tempe",addr:"1952 E University Dr, Tempe, AZ 85281",phone:"(877) 222-5348",lat:33.4221654,lon:-111.9028957},
+  {id:"AZ-22",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"affiliate",name:"Tucson (1st Ave)",addr:"4558 N 1st Ave, Ste 110, Tucson, AZ 85718",phone:"(520) 797-6683",lat:32.2898504,lon:-110.960989},
+  {id:"AZ-23",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"affiliate",name:"South Tucson",addr:"5433 S 12th Ave, Ste 3, Tucson, AZ 85706",phone:"(520) 797-6683",lat:32.1530591,lon:-110.977084},
+  {id:"AZ-24",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"affiliate",name:"East Tucson",addr:"5806 E Pima St, Tucson, AZ 85712",phone:"(520) 722-1585",lat:32.243334,lon:-110.868463},
+  {id:"AZ-25",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"affiliate",name:"Sedona",addr:"2530 W State Rte 89A, Ste B1, Sedona, AZ 86336",phone:"(928) 862-4333",lat:34.8688613,lon:-111.7614394},
+
+  {id:"CO-1",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"core-affiliate",name:"Colorado Springs (Colorado Ave)",addr:"1819 West Colorado Ave, Colorado Springs, CO 80904",phone:"(719) 471-4174",lat:38.8416895,lon:-104.8540623},
+  {id:"CO-2",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Colorado Springs (Austin Bluffs)",addr:"4328 Austin Bluffs Pkwy, Colorado Springs, CO 80918",phone:"(877) 222-5348",lat:38.8958991,lon:-104.7493643},
+  {id:"CO-3",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Colorado Springs (Briargate)",addr:"4105 Briargate Pkwy, Colorado Springs, CO 80920",phone:"(877) 222-5348",lat:38.9652131,lon:-104.7529283},
+  {id:"CO-4",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Colorado Springs (Pikes Peak Ave)",addr:"1612 E Pikes Peak Ave, Colorado Springs, CO 80909",phone:"(877) 222-5348",lat:38.8331125,lon:-104.7972408},
+  {id:"CO-5",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Colorado Springs (Main St)",addr:"328 Main St, Colorado Springs, CO 80911",phone:"(877) 222-5348",lat:38.8339578,lon:-104.825348},
+  {id:"CO-6",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Colorado Springs (Professional Pl)",addr:"2955 Professional Pl, Colorado Springs, CO 80904",phone:"(877) 222-5348",lat:38.8738981,lon:-104.8547414},
+  {id:"CO-7",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Colorado Springs (Research Pkwy)",addr:"2435 Research Pkwy, Colorado Springs, CO 80920",phone:"(877) 222-5348",lat:38.9588859,lon:-104.7839921},
+  {id:"CO-8",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"core-affiliate",name:"Broomfield",addr:"3800 W 144th Ave, Ste A700, Broomfield, CO 80023",phone:"(303) 469-2236",lat:39.9566697,lon:-105.0381085},
+  {id:"CO-9",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"core-affiliate",name:"Golden",addr:"17211 S Golden Rd, Ste 110, Golden, CO 80401",phone:"(720) 750-6605",lat:39.7395725,lon:-105.194079},
+  {id:"CO-10",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Lakewood",addr:"330 S Vance St, Lakewood, CO 80226",phone:"(877) 222-5348",lat:39.7090002,lon:-105.0796718},
+  {id:"CO-11",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"core-affiliate",name:"Cherry Hills (Denver)",addr:"5002-B East Hampden Ave, Denver, CO 80222",phone:"(720) 263-2687",lat:39.651311,lon:-104.9289984},
+  {id:"CO-12",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Denver (Lowry Blvd)",addr:"8580 E Lowry Blvd, Denver, CO 80230",phone:"(877) 222-5348",lat:39.7214342,lon:-104.8859397},
+  {id:"CO-13",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Englewood",addr:"2700 S Broadway, Englewood, CO 80113",phone:"(877) 222-5348",lat:39.667558,lon:-104.987466},
+  {id:"CO-14",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Greenwood Village (Arapahoe Rd)",addr:"8525 E Arapahoe Rd, Greenwood Village, CO 80112",phone:"(877) 222-5348",lat:39.5960424,lon:-104.8912703},
+  {id:"CO-15",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Greenwood Village (Quebec St)",addr:"5801 S Quebec St, Greenwood Village, CO 80111",phone:"(877) 222-5348",lat:39.61065,lon:-104.9058462},
+  {id:"CO-16",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"core-affiliate",name:"Centennial (Revere Pkwy)",addr:"6746 S Revere Pkwy, Ste 120, Centennial, CO 80112",phone:"(720) 998-7956",lat:39.5940336,lon:-104.8396763},
+  {id:"CO-17",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Centennial (University Blvd)",addr:"6840 S University Blvd, Centennial, CO 80122",phone:"(877) 222-5348",lat:39.5930401,lon:-104.9600381},
+  {id:"CO-18",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Highlands Ranch",addr:"6660 Timberline Rd, Highlands Ranch, CO 80130",phone:"(877) 222-5348",lat:39.538565,lon:-104.9725904},
+  {id:"CO-19",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"core-affiliate",name:"Aurora (Cedar Ave)",addr:"14151 E Cedar Ave, Unit B, Aurora, CO 80012",phone:"(303) 367-3432",lat:39.7131398,lon:-104.8236286},
+  {id:"CO-20",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Aurora (Xanadu Way)",addr:"2260 S Xanadu Way, Aurora, CO 80014",phone:"(877) 222-5348",lat:39.6765118,lon:-104.831201},
+  {id:"CO-21",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Aurora (Smoky Hill Rd)",addr:"24300 E Smoky Hill Rd, Aurora, CO 80016",phone:"(877) 222-5348",lat:39.5952268,lon:-104.7051126},
+  {id:"CO-22",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Parker",addr:"10100 Twenty Mile Rd, Parker, CO 80134",phone:"(877) 222-5348",lat:39.5321845,lon:-104.776098},
+  {id:"CO-23",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Castle Pines",addr:"7280 Lagae Rd, Castle Pines, CO 80108",phone:"(877) 222-5348",lat:39.4682272,lon:-104.8806686},
+  {id:"CO-24",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Castle Rock",addr:"900 W Castleton Rd, Castle Rock, CO 80109",phone:"(877) 222-5348",lat:39.4092742,lon:-104.8684341},
+  {id:"CO-25",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Brighton",addr:"1321 S 4th Ave, Brighton, CO 80601",phone:"(877) 222-5348",lat:39.9819478,lon:-104.8181406},
+  {id:"CO-26",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Strasburg",addr:"56171 E Colfax Ave, Strasburg, CO 80136",phone:"(877) 222-5348",lat:39.7389843,lon:-104.3295611},
+  {id:"CO-27",company:"BackFit",categories:["chiropractic","medical","rehab"],ownership:"core-affiliate",name:"Fort Collins",addr:"3720 S College Ave, Fort Collins, CO 80525",phone:"(970) 223-5501",lat:40.5358989,lon:-105.0763416},
+  {id:"CO-28",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Eaton",addr:"201 S Elm St, Eaton, CO 80615",phone:"(877) 222-5348",lat:40.5219237,lon:-104.711596},
+  {id:"CO-29",company:"BackFit",categories:["pt","medical"],ownership:"affiliate",name:"Greeley",addr:"2015 Clubhouse Dr, Greeley, CO 80634",phone:"(877) 222-5348",lat:40.4062489,lon:-104.7684534},
+
+  {id:"HI-1",company:"Health Images",categories:["imaging"],ownership:"",name:"Arvada",addr:"5610 Ward Rd, Suite 200, Arvada, CO 80002",phone:"(303) 872-9400",lat:39.7970987,lon:-105.1378747},
+  {id:"HI-2",company:"Health Images",categories:["imaging"],ownership:"",name:"Denver Tech Center (Greenwood Village)",addr:"8755 E. Orchard Rd, Suite 604, Greenwood Village, CO 80111",phone:"(303) 285-1100",lat:39.6105684,lon:-104.8885458},
+  {id:"HI-3",company:"Health Images",categories:["imaging"],ownership:"",name:"Greeley",addr:"5124 W. 20th St, Greeley, CO 80634",phone:"(970) 837-7100",lat:40.4032139,lon:-104.7871572},
+  {id:"HI-4",company:"Health Images",categories:["imaging"],ownership:"",name:"Northfield (Denver)",addr:"8560 Northfield Blvd, Suite 1925, Denver, CO 80238",phone:"(303) 962-3900",lat:39.7852682,lon:-104.8835416},
+  {id:"HI-5",company:"Health Images",categories:["imaging"],ownership:"",name:"Quail Crossing (Westminster)",addr:"13557 Huron St, Suite 100, Westminster, CO 80234",phone:"(303) 416-1050",lat:39.9449651,lon:-104.9970298},
+  {id:"HI-6",company:"Health Images",categories:["imaging"],ownership:"",name:"Boulder",addr:"2425 Canyon Blvd, Suite 150, Boulder, CO 80302",phone:"(303) 440-1000",lat:40.0179031,lon:-105.2626473},
+  {id:"HI-7",company:"Health Images",categories:["imaging"],ownership:"",name:"Castle Rock",addr:"820 New Memphis Ct, Unit 100, Castle Rock, CO 80108",phone:"(303) 814-4040",lat:39.4126852,lon:-104.8732747},
+  {id:"HI-8",company:"Health Images",categories:["imaging"],ownership:"",name:"Cherry Creek (Denver)",addr:"210 University Blvd, Suite 102, Denver, CO 80206",phone:"(303) 355-4674",lat:39.7136362,lon:-104.9594101},
+  {id:"HI-9",company:"Health Images",categories:["imaging"],ownership:"",name:"Cherry Hills (Englewood)",addr:"3601 S. Pearl St, Suite 100, Englewood, CO 80113",phone:"(303) 762-0060",lat:39.650972,lon:-104.980633},
+  {id:"HI-10",company:"Health Images",categories:["imaging"],ownership:"",name:"Church Ranch (Westminster)",addr:"7233 Church Ranch Blvd, Suite 150, Westminster, CO 80021",phone:"(303) 446-0200",lat:39.8840478,lon:-105.0769549},
+  {id:"HI-11",company:"Health Images",categories:["imaging"],ownership:"",name:"Denver West (Lakewood)",addr:"1819 Denver W Dr, Building 26, Suite 100, Lakewood, CO 80401",phone:"(303) 416-1040",lat:39.7414022,lon:-105.1644141},
+  {id:"HI-12",company:"Health Images",categories:["imaging"],ownership:"",name:"Diamond Hill (Denver)",addr:"2490 W. 26th Ave, Suite 50A & 55A, Denver, CO 80211",phone:"(303) 964-1444",lat:39.7543821,lon:-105.0174156},
+  {id:"HI-13",company:"Health Images",categories:["imaging"],ownership:"",name:"Fort Collins",addr:"2236 E. Harmony Rd, Fort Collins, CO 80528",phone:"(970) 315-5555",lat:40.5247092,lon:-105.035602},
+  {id:"HI-14",company:"Health Images",categories:["imaging"],ownership:"",name:"Longmont",addr:"1551 Professional Ln, Suite 155, Longmont, CO 80501",phone:"(720) 494-4777",lat:40.1672117,lon:-105.101928},
+  {id:"HI-15",company:"Health Images",categories:["imaging"],ownership:"",name:"North Denver (Thornton)",addr:"9005 Grant St, Suite 400, Thornton, CO 80229",phone:"(303) 964-1410",lat:39.859796,lon:-104.9829215},
+  {id:"HI-16",company:"Health Images",categories:["imaging"],ownership:"",name:"South Denver (Parker)",addr:"9949 S. Oswego St, Suite 150, Parker, CO 80134",phone:"(303) 577-4000",lat:39.5184514,lon:-104.7612638},
+  {id:"HI-17",company:"Health Images",categories:["imaging"],ownership:"",name:"South Potomac (Aurora)",addr:"1300 S. Potomac St, Suite 110/104, Aurora, CO 80012",phone:"(303) 750-8400",lat:39.6932664,lon:-104.8297333},
+  {id:"HI-18",company:"Health Images",categories:["imaging"],ownership:"",name:"Southlands (Aurora)",addr:"6159 S. Southlands Pkwy, Unit B, Aurora, CO 80016",phone:"(303) 341-7731",lat:39.6039744,lon:-104.7117948},
+  {id:"HI-19",company:"Health Images",categories:["imaging"],ownership:"",name:"Southpark (Littleton)",addr:"991 Southpark Dr, Suite 100, Littleton, CO 80120",phone:"(303) 794-8000",lat:39.5680376,lon:-104.9985412},
+  {id:"HI-20",company:"Health Images",categories:["imaging"],ownership:"",name:"West Littleton",addr:"9670 W. Coal Mine Ave, Suite 150, Littleton, CO 80123",phone:"(303) 500-5252",lat:39.5968955,lon:-105.1091005},
+  {id:"HI-21",company:"Health Images",categories:["imaging"],ownership:"",name:"Women's Imaging Lakewood",addr:"11700 W. 2nd Pl, Suite 100, Lakewood, CO 80228",phone:"(720) 321-0401",lat:39.7155387,lon:-105.1300262},
+  {id:"HI-22",company:"Health Images",categories:["imaging"],ownership:"",name:"Women's Imaging Longmont",addr:"1380 Tulip St, Suite B, Longmont, CO 80501",phone:"(303) 651-5160",lat:40.1827184,lon:-105.1231326},
+
+  {id:"MDP-1",company:"MD Pain",categories:["painmgmt"],ownership:"",name:"Denver (Englewood)",addr:"10700 E. Geddes Ave, Suite 100, Englewood, CO 80112",phone:"(303) 750-8100",lat:39.5835615,lon:-104.8632068},
+  {id:"MDP-2",company:"MD Pain",categories:["painmgmt"],ownership:"",name:"Colorado Springs",addr:"9925 Federal Dr, Suite 110, Colorado Springs, CO 80921",phone:"(720) 649-0100",lat:38.9825053,lon:-104.804584},
+
+  {id:"DDP-1",company:"Denver Diagnostic Pain",categories:["painmgmt"],ownership:"",name:"Greenwood Village (main)",addr:"7800 E Orchard Rd, Suite 350, Greenwood Village, CO 80111",phone:"(720) 598-0805",lat:39.6082204,lon:-104.8979838},
+  {id:"DDP-2",company:"Denver Diagnostic Pain",categories:["painmgmt"],ownership:"",name:"Thornton",addr:"8515 Pearl St, Suite 201, Thornton, CO 80229",phone:"(720) 598-0805",lat:39.8513573,lon:-104.9794139},
+  {id:"DDP-3",company:"Denver Diagnostic Pain",categories:["painmgmt"],ownership:"",name:"Littleton (Ambulatory Surgery Center)",addr:"11 W Dry Creek Cir, Suite 120, Littleton, CO 80120",phone:"(720) 598-0805",lat:39.5820203,lon:-104.9910403}
+];
+
+const SERVICES = {
+  chiropractic: { label: "Chiropractic" },
+  medical:      { label: "Medical" },
+  rehab:        { label: "Rehabilitation" },
+  pt:           { label: "Physical Therapy" },
+  imaging:      { label: "Diagnostic Imaging" },
+  painmgmt:     { label: "Pain Management" }
+};
+
+const OWNERSHIP_LABELS = { owned: "BackFit-Owned", "core-affiliate": "Core Affiliate", affiliate: "Affiliate" };
+
+// ---------------------------------------------------------------------------
+// Distance
+// ---------------------------------------------------------------------------
+function haversineMiles(lat1, lon1, lat2, lon2) {
+  const R = 3958.7613; // miles
+  const toRad = d => d * Math.PI / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+// ---------------------------------------------------------------------------
+// Geocoding (Nominatim)
+// ---------------------------------------------------------------------------
+// addressdetails=1 asks Nominatim for a structured breakdown alongside the
+// display name, so we can tell a precise street-level match (has a
+// house_number) from a vague one that only resolved to a road, city, or
+// region — which could be badly misread as "the nearest location to that
+// exact address" when it's really just "the nearest location to that city."
+async function geocodeAddress(address) {
+  const url = "https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&countrycodes=us&q=" + encodeURIComponent(address);
+  const resp = await fetch(url, { headers: { "Accept": "application/json" } });
+  if (!resp.ok) throw new Error("Geocoding request failed (" + resp.status + ")");
+  const data = await resp.json();
+  if (!data || data.length === 0) return null;
+  const result = data[0];
+  const precise = Boolean(result.address && result.address.house_number);
+  return { lat: parseFloat(result.lat), lon: parseFloat(result.lon), matched: result.display_name, precise };
+}
+
+// ---------------------------------------------------------------------------
+// Address autocomplete (Nominatim) — debounced suggestion dropdown so a
+// precise address can be picked before search, instead of only discovering
+// an imprecise geocode match after running the search. Kept as a separate,
+// lighter-weight call from geocodeAddress (limit=5, no addressdetails needed)
+// since it fires on every keystroke pause rather than once per search.
+// ---------------------------------------------------------------------------
+let addressSuggestTimer = null;
+let addressSuggestAbort = null;
+
+async function fetchAddressSuggestions(query) {
+  if (addressSuggestAbort) addressSuggestAbort.abort();
+  addressSuggestAbort = new AbortController();
+  const url = "https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=us&q=" + encodeURIComponent(query);
+  try {
+    const resp = await fetch(url, { headers: { "Accept": "application/json" }, signal: addressSuggestAbort.signal });
+    if (!resp.ok) return [];
+    return await resp.json();
+  } catch (e) {
+    return []; // includes AbortError from a superseded keystroke — silently drop
+  }
+}
+
+function hideAddressSuggestions() {
+  const box = document.getElementById("addressSuggestions");
+  box.style.display = "none";
+  box.innerHTML = "";
+}
+
+function renderAddressSuggestions(results) {
+  const box = document.getElementById("addressSuggestions");
+  if (!results.length) { hideAddressSuggestions(); return; }
+  box.innerHTML = results.map((r, i) => `<div class="suggest-item" data-idx="${i}">${escapeHtml(r.display_name)}</div>`).join("");
+  box.style.display = "block";
+  box.querySelectorAll(".suggest-item").forEach((el, i) => {
+    // mousedown (not click) so this fires before the input's blur handler hides the box
+    el.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      document.getElementById("customerAddress").value = results[i].display_name;
+      hideAddressSuggestions();
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Driving distance (OSRM) — one batched "table" request per search covering
+// the customer plus every location, rather than one request per location.
+// Falls back to straight-line (haversine) distance per-location if OSRM
+// can't route to it, or entirely if the request itself fails — the caller
+// is told which happened so the UI can say so rather than silently passing
+// off a straight-line number as a drive distance.
+// ---------------------------------------------------------------------------
+async function getDistances(customer, locations) {
+  const coords = [`${customer.lon},${customer.lat}`, ...locations.map(l => `${l.lon},${l.lat}`)].join(";");
+  const url = `https://router.project-osrm.org/table/v1/driving/${coords}?sources=0&annotations=distance,duration`;
+  const distances = new Map();
+
+  const fallbackAll = () => {
+    locations.forEach(loc => {
+      distances.set(loc.id, { miles: haversineMiles(customer.lat, customer.lon, loc.lat, loc.lon), minutes: null, mode: "straight" });
+    });
+    return { distances, fullFallback: true, partialFallback: false };
+  };
+
+  try {
+    const resp = await fetch(url);
+    if (!resp.ok) return fallbackAll();
+    const data = await resp.json();
+    if (data.code !== "Ok" || !data.distances || !data.distances[0]) return fallbackAll();
+
+    const distRow = data.distances[0];  // meters; index 0 is customer-to-self
+    const durRow = data.durations[0];   // seconds
+    let partialFallback = false;
+
+    locations.forEach((loc, i) => {
+      const meters = distRow[i + 1];
+      const seconds = durRow[i + 1];
+      if (meters != null && seconds != null) {
+        distances.set(loc.id, { miles: meters / 1609.344, minutes: seconds / 60, mode: "drive" });
+      } else {
+        distances.set(loc.id, { miles: haversineMiles(customer.lat, customer.lon, loc.lat, loc.lon), minutes: null, mode: "straight" });
+        partialFallback = true;
+      }
+    });
+    return { distances, fullFallback: false, partialFallback };
+  } catch (err) {
+    return fallbackAll();
+  }
+}
+
+function formatDistanceMain(info) {
+  return info.miles.toFixed(1) + " mi";
+}
+function formatDistanceLabel(info) {
+  return info.mode === "drive" && info.minutes != null
+    ? `≈${Math.round(info.minutes)} min drive`
+    : "straight-line — drive route unavailable";
+}
+function formatDistanceForLog(info) {
+  return info.mode === "drive" && info.minutes != null
+    ? `${info.miles.toFixed(1)} mi (≈${Math.round(info.minutes)} min drive)`
+    : `${info.miles.toFixed(1)} mi (straight-line)`;
+}
+
+// ---------------------------------------------------------------------------
+// Search logic
+// ---------------------------------------------------------------------------
+let lastDistances = new Map(); // location id -> { miles, minutes, mode }
+let lastDistanceFallback = { fullFallback: false, partialFallback: false };
+let lastShownLocations = []; // populated by renderResults each search, read by renderMap
+
+function rankForCategory(category, x, restrictToPreferred) {
+  let pool = LOCATIONS.filter(l => l.categories.includes(category));
+  if (restrictToPreferred) {
+    pool = pool.filter(l => l.ownership === "owned" || l.ownership === "core-affiliate");
+  }
+  const ranked = pool
+    .map(l => ({ ...l, distanceInfo: lastDistances.get(l.id) }))
+    .sort((a, b) => a.distanceInfo.miles - b.distanceInfo.miles);
+
+  const top = ranked.slice(0, x);
+  return { top, poolSize: ranked.length };
+}
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+let lastCustomer = null; // { name, address, lat, lon }
+
+function resultCardHtml(loc) {
+  const isPreferred = loc.ownership === "owned" || loc.ownership === "core-affiliate";
+  const preferredClass = isPreferred ? (loc.ownership === "owned" ? "preferred" : "preferred core") : "";
+  const ownershipPill = loc.ownership
+    ? `<span class="pill ${loc.ownership}">${OWNERSHIP_LABELS[loc.ownership]}</span>`
+    : "";
+  const starTag = isPreferred ? `<span class="pill preferred-star">★ Preferred</span>` : "";
+
+  return `
+    <div class="result-card ${preferredClass}" data-loc-id="${loc.id}">
+      <div class="result-info">
+        <div class="rname">${loc.name}</div>
+        <div class="rcompany">${loc.company}</div>
+        <div class="raddr">${loc.addr}</div>
+        <div class="rphone">${loc.phone}</div>
+        <div class="badges">${starTag}${ownershipPill}</div>
+      </div>
+      <div class="result-side">
+        <div class="dist">${formatDistanceMain(loc.distanceInfo)}</div>
+        <div class="dist-label">${formatDistanceLabel(loc.distanceInfo)}</div>
+        <div class="result-actions">
+          <button class="btn-secondary btn-small copy-btn">Copy</button>
+          <button class="btn-secondary btn-small log-btn">Log this referral</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+// Wires the Copy / Log this referral buttons for any rendered result cards.
+// Each renderer sets its own dataset.service on the .service-block wrapper,
+// which this reads to know what service string to record in the log.
+function wireResultActions(container) {
+  container.querySelectorAll(".log-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      const card = e.target.closest(".result-card");
+      const block = e.target.closest(".service-block");
+      const locId = card.getAttribute("data-loc-id");
+      const loc = LOCATIONS.find(l => l.id === locId);
+      logReferral({
+        service: block.dataset.service,
+        location: loc,
+        distanceInfo: lastDistances.get(locId)
+      });
+      btn.textContent = "Logged ✓";
+      btn.disabled = true;
+    });
+  });
+
+  container.querySelectorAll(".copy-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      const card = e.target.closest(".result-card");
+      const locId = card.getAttribute("data-loc-id");
+      const loc = LOCATIONS.find(l => l.id === locId);
+      const text = `${loc.name} — ${loc.company}\n${loc.addr}\n${loc.phone}`;
+      copyToClipboard(text).then(ok => {
+        const original = btn.textContent;
+        btn.textContent = ok ? "Copied ✓" : "Copy failed";
+        setTimeout(() => { btn.textContent = original; }, 1500);
+      });
+    });
+  });
+}
+
+// Services that resolve to the exact same location set (e.g. Chiropractic and
+// Rehabilitation both draw from BackFit's Chiro/Med/Rehab pool) are merged into
+// a single section under a combined heading, instead of repeating the same
+// cards once per service.
+//
+// restrictToPreferred limits every category's pool to BackFit-Owned / Core-
+// Affiliate locations only (used by the gold "Find Nearest BackFit-Owned or
+// Core Affiliate Location" button). Diagnostic Imaging and Pain Management
+// have no owned/core-affiliate locations at all, so that mode always renders
+// an explicit empty-pool notice for those rather than a blank section.
+function renderResults(selectedCategories, x, restrictToPreferred) {
+  const container = document.getElementById("resultsContainer");
+  container.innerHTML = "";
+  lastShownLocations = [];
+
+  if (restrictToPreferred) {
+    const banner = document.createElement("p");
+    banner.style.cssText = "text-align:center; font-size:0.85rem; color:var(--owned); font-weight:600; margin:0 0 8px;";
+    banner.textContent = "Showing BackFit-Owned & Core-Affiliate locations only.";
+    container.appendChild(banner);
+  }
+
+  if (lastDistanceFallback.fullFallback) {
+    const banner = document.createElement("p");
+    banner.style.cssText = "text-align:center; font-size:0.85rem; color:var(--danger); font-weight:600; margin:0 0 20px;";
+    banner.textContent = "Driving distance service unavailable — all distances below are straight-line, not drive distance.";
+    container.appendChild(banner);
+  } else if (lastDistanceFallback.partialFallback) {
+    const banner = document.createElement("p");
+    banner.style.cssText = "text-align:center; font-size:0.85rem; color:var(--danger); font-weight:600; margin:0 0 20px;";
+    banner.textContent = "Some locations show straight-line distance — a driving route to them was unavailable.";
+    container.appendChild(banner);
+  }
+
+  const computed = selectedCategories.map(catKey => {
+    const { top, poolSize } = rankForCategory(catKey, x, restrictToPreferred);
+    const signature = top.map(l => l.id).join(",");
+    return { catKey, top, poolSize, signature };
+  });
+
+  const groups = [];
+  computed.forEach(c => {
+    let group = groups.find(g => g.signature === c.signature);
+    if (!group) {
+      group = { signature: c.signature, catKeys: [], top: c.top, poolSizes: [] };
+      groups.push(group);
+    }
+    group.catKeys.push(c.catKey);
+    group.poolSizes.push(c.poolSize);
+  });
+
+  groups.forEach(group => {
+    const serviceLabel = group.catKeys.map(k => SERVICES[k].label).join(", ");
+    const uniformPool = group.poolSizes.every(p => p === group.poolSizes[0]);
+    const countLabel = uniformPool
+      ? `(${Math.min(x, group.poolSizes[0])} of ${group.poolSizes[0]} shown)`
+      : `(${group.top.length} shown)`;
+
+    const block = document.createElement("div");
+    block.className = "service-block";
+    block.dataset.service = serviceLabel;
+
+    let html = `<h3 class="service-title">${serviceLabel} <span style="color:var(--muted); font-weight:400; font-size:0.8rem;">${countLabel}</span></h3>`;
+    if (group.top.length === 0) {
+      const emptyMsg = restrictToPreferred
+        ? "No BackFit-Owned or Core-Affiliate locations offer this service."
+        : "No locations offer this service.";
+      html += `<p class="empty-note">${emptyMsg}</p>`;
+    } else {
+      html += `<div class="result-list">`;
+      group.top.forEach(loc => { html += resultCardHtml(loc); lastShownLocations.push(loc); });
+      html += `</div>`;
+    }
+
+    block.innerHTML = html;
+    container.appendChild(block);
+  });
+
+  document.getElementById("resultsPanel").style.display = "block";
+  wireResultActions(container);
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// ---------------------------------------------------------------------------
+// Map (Leaflet + OpenStreetMap tiles, no API key). Reuses one map/layer-group
+// instance across searches rather than recreating it, and repopulates markers
+// from lastCustomer + lastShownLocations each time renderResults runs.
+// ---------------------------------------------------------------------------
+let leafletMap = null;
+let leafletMarkers = null;
+
+function pinClassFor(loc) {
+  if (loc.ownership === "owned") return "map-pin-owned";
+  if (loc.ownership === "core-affiliate") return "map-pin-core";
+  if (loc.ownership === "affiliate") return "map-pin-affiliate";
+  return "map-pin-partner"; // Health Images / MD Pain / Denver Diagnostic Pain
+}
+
+function renderMap() {
+  const mapDiv = document.getElementById("resultsMap");
+  const legend = document.getElementById("mapLegend");
+
+  if (!lastCustomer || lastShownLocations.length === 0 || typeof L === "undefined") {
+    mapDiv.style.display = "none";
+    legend.style.display = "none";
+    return;
+  }
+  mapDiv.style.display = "block";
+  legend.style.display = "flex";
+
+  if (!leafletMap) {
+    leafletMap = L.map("resultsMap");
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 19
+    }).addTo(leafletMap);
+    leafletMarkers = L.layerGroup().addTo(leafletMap);
+  } else {
+    leafletMarkers.clearLayers();
+  }
+
+  const bounds = [];
+
+  const customerIcon = L.divIcon({ className: "map-pin map-pin-customer", html: "★", iconSize: [24, 24] });
+  L.marker([lastCustomer.lat, lastCustomer.lon], { icon: customerIcon })
+    .bindPopup(`<strong>${escapeHtml(lastCustomer.name)}</strong><br>${escapeHtml(lastCustomer.address)}`)
+    .addTo(leafletMarkers);
+  bounds.push([lastCustomer.lat, lastCustomer.lon]);
+
+  lastShownLocations.forEach(loc => {
+    const icon = L.divIcon({ className: `map-pin ${pinClassFor(loc)}`, html: "", iconSize: [16, 16] });
+    const info = lastDistances.get(loc.id);
+    const distText = info ? `${formatDistanceMain(info)} · ${formatDistanceLabel(info)}` : "";
+    L.marker([loc.lat, loc.lon], { icon })
+      .bindPopup(`<strong>${escapeHtml(loc.name)}</strong><br>${escapeHtml(loc.company)}<br>${escapeHtml(loc.addr)}<br>${distText}`)
+      .addTo(leafletMarkers);
+    bounds.push([loc.lat, loc.lon]);
+  });
+
+  leafletMap.invalidateSize();
+  leafletMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 13 });
+}
+
+async function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    throw new Error("Clipboard API unavailable");
+  } catch (e) {
+    // fallback for contexts where the async Clipboard API is blocked
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e2) {
+      return false;
+    }
+  }
+}
+
+function showStatus(msg, type) {
+  const el = document.getElementById("status-msg");
+  el.textContent = msg;
+  el.className = type;
+}
+
+// Colors the "Matched:" line red when Nominatim couldn't pin an exact street
+// address (no house_number in the structured result) — e.g. it only resolved
+// to a road, city, or zip centroid. That's still usable for a rough distance
+// estimate, but easy to misread as an exact match, so it's flagged.
+function showMatchStatus(geo) {
+  if (geo.precise) {
+    showStatus(`Matched: ${geo.matched}`, "info");
+  } else {
+    showStatus(`Matched (address may be incomplete — verify before use): ${geo.matched}`, "error");
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tracking log (localStorage)
+// ---------------------------------------------------------------------------
+const LOG_KEY = "backfitReferralLog";
+
+function genEntryId() {
+  return "e" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+// Backfills a stable _id on any entry that doesn't have one yet (older
+// entries created before edit/delete existed, or freshly-imported rows) so
+// individual rows can always be targeted for edit/delete.
+function loadLog() {
+  try {
+    const log = JSON.parse(localStorage.getItem(LOG_KEY)) || [];
+    let changed = false;
+    log.forEach(e => { if (!e._id) { e._id = genEntryId(); changed = true; } });
+    if (changed) localStorage.setItem(LOG_KEY, JSON.stringify(log));
+    return log;
+  } catch (e) {
+    return [];
+  }
+}
+function saveLog(log) {
+  localStorage.setItem(LOG_KEY, JSON.stringify(log));
+}
+
+function logReferral({ service, location, distanceInfo }) {
+  const now = new Date();
+  const entry = {
+    date: now.toLocaleDateString(),
+    time: now.toLocaleTimeString(),
+    timestamp: now.toISOString(),
+    customerName: lastCustomer.name,
+    customerAddress: lastCustomer.address,
+    service,
+    locationName: location.name,
+    company: location.company,
+    locationAddress: location.addr,
+    phone: location.phone,
+    ownership: location.ownership ? OWNERSHIP_LABELS[location.ownership] : "n/a",
+    distance: formatDistanceForLog(distanceInfo)
+  };
+  const log = loadLog();
+  log.push(entry);
+  saveLog(log);
+  renderLog();
+}
+
+function renderLog() {
+  const log = loadLog();
+  const filterText = (document.getElementById("logFilterInput").value || "").trim().toLowerCase();
+  const filtered = filterText
+    ? log.filter(e => [e.customerName, e.customerAddress, e.service, e.locationName, e.company]
+        .some(v => String(v || "").toLowerCase().includes(filterText)))
+    : log;
+
+  const tbody = document.getElementById("logTableBody");
+  tbody.innerHTML = "";
+  filtered.slice().reverse().forEach(e => {
+    const tr = document.createElement("tr");
+    tr.dataset.entryId = e._id;
+    tr.innerHTML = `
+      <td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.time)}</td>
+      <td class="editable-cell" data-field="customerName">${escapeHtml(e.customerName)}</td>
+      <td class="editable-cell" data-field="customerAddress">${escapeHtml(e.customerAddress)}</td>
+      <td>${escapeHtml(e.service)}</td><td>${escapeHtml(e.locationName)}</td><td>${escapeHtml(e.company)}</td><td>${escapeHtml(e.ownership)}</td><td>${escapeHtml(e.distance)}</td>
+      <td class="log-row-actions">
+        <button class="btn-secondary btn-small log-edit-btn">Edit</button>
+        <button class="btn-danger btn-small log-delete-btn">Delete</button>
+      </td>`;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById("logCount").textContent = filterText
+    ? `${filtered.length} of ${log.length} referral${log.length === 1 ? "" : "s"} shown`
+    : `${log.length} referral${log.length === 1 ? "" : "s"} logged`;
+  document.getElementById("logEmptyNote").style.display = log.length ? "none" : "block";
+  document.getElementById("logTable").style.display = log.length ? "table" : "none";
+
+  wireLogRowActions();
+  renderStats(log);
+}
+
+// Live counts off the full (unfiltered) log — always reflects everything
+// logged, independent of whatever the table search/filter box is narrowed to.
+function renderStats(log) {
+  const wrap = document.getElementById("logStats");
+  if (!log.length) { wrap.style.display = "none"; return; }
+  wrap.style.display = "grid";
+
+  const byLocation = {};
+  const byService = {};
+  const byMonth = {};
+  log.forEach(e => {
+    const locKey = e.locationName || "Unknown";
+    byLocation[locKey] = (byLocation[locKey] || 0) + 1;
+
+    String(e.service || "").split(",").map(s => s.trim()).filter(Boolean).forEach(s => {
+      byService[s] = (byService[s] || 0) + 1;
+    });
+
+    let monthKey = "Unknown";
+    const d = new Date(e.date);
+    if (!isNaN(d)) monthKey = d.toLocaleString(undefined, { month: "short", year: "numeric" });
+    byMonth[monthKey] = (byMonth[monthKey] || 0) + 1;
+  });
+
+  const topN = (obj, n) => Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, n);
+  const renderList = (entries) => entries.length
+    ? entries.map(([k, v]) => `<li><span title="${escapeHtml(k)}">${escapeHtml(k)}</span><strong>${v}</strong></li>`).join("")
+    : `<li class="empty-note">None</li>`;
+
+  document.getElementById("statTotal").textContent = log.length;
+  document.getElementById("statLocationList").innerHTML = renderList(topN(byLocation, 5));
+  document.getElementById("statServiceList").innerHTML = renderList(topN(byService, 6));
+  document.getElementById("statMonthList").innerHTML = renderList(topN(byMonth, 6));
+}
+
+// Delete has a lightweight native confirm (single row, small blast radius —
+// unlike Clear Log, which wipes everything and gets the type-to-confirm
+// treatment). Edit only allows changing Customer Name / Customer Address:
+// the location/company/address/phone/ownership fields describe the actual
+// referred-to facility and editing them independently could create an
+// internally inconsistent entry (e.g. a location name that doesn't match its
+// own address) — deleting and re-logging is the correct fix for those.
+function wireLogRowActions() {
+  document.querySelectorAll(".log-delete-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      const tr = e.target.closest("tr");
+      const id = tr.dataset.entryId;
+      if (!confirm("Delete this referral entry? This cannot be undone.")) return;
+      saveLog(loadLog().filter(entry => entry._id !== id));
+      renderLog();
+      showLogActionStatus("Entry deleted.");
+    });
+  });
+
+  document.querySelectorAll(".log-edit-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => startEditRow(e.target.closest("tr")));
+  });
+}
+
+function startEditRow(tr) {
+  const id = tr.dataset.entryId;
+  const entry = loadLog().find(e => e._id === id);
+  if (!entry) return;
+
+  const nameCell = tr.querySelector('[data-field="customerName"]');
+  const addrCell = tr.querySelector('[data-field="customerAddress"]');
+  nameCell.innerHTML = `<input type="text" class="edit-input" value="${escapeHtml(entry.customerName)}">`;
+  addrCell.innerHTML = `<input type="text" class="edit-input" value="${escapeHtml(entry.customerAddress)}">`;
+
+  const actionsCell = tr.querySelector(".log-row-actions");
+  actionsCell.innerHTML = `
+    <button class="btn-secondary btn-small log-save-btn">Save</button>
+    <button class="btn-secondary btn-small log-cancel-btn">Cancel</button>`;
+
+  actionsCell.querySelector(".log-save-btn").addEventListener("click", () => {
+    const newName = nameCell.querySelector("input").value.trim();
+    const newAddr = addrCell.querySelector("input").value.trim();
+    if (!newName || !newAddr) {
+      showLogActionStatus("Customer name and address can't be empty.");
+      return;
+    }
+    const log = loadLog();
+    const target = log.find(e => e._id === id);
+    if (target) {
+      target.customerName = newName;
+      target.customerAddress = newAddr;
+      saveLog(log);
+    }
+    renderLog();
+    showLogActionStatus("Entry updated.");
+  });
+
+  actionsCell.querySelector(".log-cancel-btn").addEventListener("click", () => renderLog());
+}
+
+function csvEscape(v) {
+  const s = String(v ?? "");
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function exportCsv() {
+  const log = loadLog();
+  const headers = ["Date","Time","Customer Name","Customer Address","Service","Location Name","Company","Location Address","Phone","Ownership","Distance"];
+  const rows = log.map(e => [e.date, e.time, e.customerName, e.customerAddress, e.service, e.locationName, e.company, e.locationAddress, e.phone, e.ownership, e.distance]);
+  const csv = [headers, ...rows].map(r => r.map(csvEscape).join(",")).join("\r\n");
+  downloadFile(csv, "backfit_referral_log.csv", "text/csv");
+}
+
+function exportHtml() {
+  const log = loadLog();
+  const rows = log.map(e => `
+    <tr>
+      <td>${e.date}</td><td>${e.time}</td><td>${e.customerName}</td><td>${e.customerAddress}</td>
+      <td>${e.service}</td><td>${e.locationName}</td><td>${e.company}</td><td>${e.ownership}</td><td>${e.distance}</td>
+    </tr>`).join("");
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>BackFit Referral Log</title>
+<style>
+  body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f4f6f9;color:#1b2a3a;margin:0;padding:24px;}
+  h1{color:#0d2a4d;}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #dfe5ec;border-radius:8px;overflow:hidden;}
+  th,td{padding:10px 12px;border-bottom:1px solid #dfe5ec;text-align:left;font-size:0.88rem;}
+  th{background:#0d2a4d;color:#fff;text-transform:uppercase;font-size:0.7rem;letter-spacing:0.03em;}
+  p.meta{color:#5c6b7a;font-size:0.85rem;}
+</style></head>
+<body>
+  <h1>BackFit Referral Tracking Log</h1>
+  <p class="meta">Exported ${new Date().toLocaleString()} · ${log.length} referral${log.length === 1 ? "" : "s"} total</p>
+  <table>
+    <thead><tr><th>Date</th><th>Time</th><th>Customer</th><th>Customer Address</th><th>Service</th><th>Location</th><th>Company</th><th>Ownership</th><th>Distance</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+</body></html>`;
+  downloadFile(html, "backfit_referral_log.html", "text/html");
+}
+
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ---------------------------------------------------------------------------
+// Import (CSV) — appends to the existing log only. Never overwrites or
+// deletes anything already there, regardless of what's in the imported file.
+// ---------------------------------------------------------------------------
+const IMPORT_HEADERS = ["Date","Time","Customer Name","Customer Address","Service","Location Name","Company","Location Address","Phone","Ownership","Distance"];
+
+// Minimal CSV parser matching this app's own export format: quoted fields,
+// doubled "" for an escaped quote inside a field, CRLF or LF line endings.
+function parseCsvRows(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inQuotes) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else { inQuotes = false; }
+      } else {
+        field += c;
+      }
+    } else if (c === '"') {
+      inQuotes = true;
+    } else if (c === ',') {
+      row.push(field); field = "";
+    } else if (c === '\r') {
+      // ignore; paired \n below ends the row
+    } else if (c === '\n') {
+      row.push(field); rows.push(row); row = []; field = "";
+    } else {
+      field += c;
+    }
+  }
+  if (field.length || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => !(r.length === 1 && r[0].trim() === ""));
+}
+
+function parseLogCsv(text) {
+  const rows = parseCsvRows(text);
+  if (!rows.length) return [];
+  const header = rows[0].map(h => h.trim());
+  const headerMatches = header.length === IMPORT_HEADERS.length &&
+    header.every((h, i) => h.toLowerCase() === IMPORT_HEADERS[i].toLowerCase());
+  if (!headerMatches) {
+    throw new Error("File doesn't match the expected export format (columns don't match).");
+  }
+  return rows.slice(1).map(r => ({
+    date: r[0] || "",
+    time: r[1] || "",
+    timestamp: "",
+    customerName: r[2] || "",
+    customerAddress: r[3] || "",
+    service: r[4] || "",
+    locationName: r[5] || "",
+    company: r[6] || "",
+    locationAddress: r[7] || "",
+    phone: r[8] || "",
+    ownership: r[9] || "",
+    distance: r[10] || ""
+  }));
+}
+
+// Identifies a "same referral" row for dedup purposes on import. Deliberately
+// excludes _id/timestamp (imported rows never have the app-generated _id, and
+// timestamp isn't part of the CSV format) so a row re-imported from the same
+// export — or duplicated within one file — is recognized as identical.
+function entrySignature(e) {
+  return [e.date, e.time, e.customerName, e.customerAddress, e.service, e.locationName, e.company, e.locationAddress, e.phone, e.ownership, e.distance]
+    .map(v => String(v ?? "").trim().toLowerCase())
+    .join("|");
+}
+
+function showLogActionStatus(msg) {
+  const el = document.getElementById("logActionStatus");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(showLogActionStatus._t);
+  showLogActionStatus._t = setTimeout(() => { el.style.display = "none"; }, 6000);
+}
+
+// ---------------------------------------------------------------------------
+// Remembered settings — results-per-service and which service checkboxes were
+// last used, restored on load. Deliberately excludes customer name/address
+// (those are per-customer, not a staff preference) and which search button
+// was clicked (each search is a fresh choice).
+// ---------------------------------------------------------------------------
+const SETTINGS_KEY = "backfitReferralSettings";
+
+function loadSettings() {
+  try {
+    return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveSettings() {
+  const topX = document.getElementById("topX").value;
+  const selected = Array.from(document.querySelectorAll(".checkbox-item input:checked")).map(cb => cb.value);
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ topX, selected }));
+}
+
+function applySettings() {
+  const settings = loadSettings();
+  if (settings.topX) document.getElementById("topX").value = settings.topX;
+  if (Array.isArray(settings.selected)) {
+    document.querySelectorAll(".checkbox-item input").forEach(cb => {
+      cb.checked = settings.selected.includes(cb.value);
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Wiring
+// ---------------------------------------------------------------------------
+async function performSearch(btnId, restrictToPreferred) {
+  const name = document.getElementById("customerName").value.trim();
+  const address = document.getElementById("customerAddress").value.trim();
+  const x = parseInt(document.getElementById("topX").value, 10);
+  const selected = Array.from(document.querySelectorAll(".checkbox-item input:checked")).map(cb => cb.value);
+
+  if (!name) return showStatus("Please enter a customer name.", "error");
+  if (!address) return showStatus("Please enter a customer address.", "error");
+  if (!selected.length) return showStatus("Please select at least one service.", "error");
+  if (!x || x < 1) return showStatus("Please enter a valid number of results (x ≥ 1).", "error");
+
+  const btn = document.getElementById(btnId);
+  btn.disabled = true;
+  showStatus("Looking up address...", "info");
+
+  try {
+    const geo = await geocodeAddress(address);
+    if (!geo) {
+      showStatus("Could not find that address. Try adding city/state/zip, or check for typos.", "error");
+      return;
+    }
+    lastCustomer = { name, address, lat: geo.lat, lon: geo.lon };
+    showStatus("Calculating driving distances...", "info");
+
+    const distResult = await getDistances(lastCustomer, LOCATIONS);
+    lastDistances = distResult.distances;
+    lastDistanceFallback = { fullFallback: distResult.fullFallback, partialFallback: distResult.partialFallback };
+
+    showMatchStatus(geo);
+    renderResults(selected, x, restrictToPreferred);
+    renderMap();
+  } catch (err) {
+    showStatus("Error looking up address: " + err.message, "error");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+const addressInputEl = document.getElementById("customerAddress");
+addressInputEl.addEventListener("input", (e) => {
+  const q = e.target.value.trim();
+  clearTimeout(addressSuggestTimer);
+  if (q.length < 5) { hideAddressSuggestions(); return; }
+  addressSuggestTimer = setTimeout(async () => {
+    const results = await fetchAddressSuggestions(q);
+    renderAddressSuggestions(results);
+  }, 450);
+});
+addressInputEl.addEventListener("blur", () => {
+  // brief delay so a suggestion's mousedown handler can fire first
+  setTimeout(hideAddressSuggestions, 150);
+});
+addressInputEl.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { hideAddressSuggestions(); return; }
+  if (e.key !== "Enter") return;
+  // If a suggestion dropdown is open, Enter accepts the top suggestion first
+  // (matching normal autocomplete behavior) rather than searching on
+  // possibly-imprecise in-progress text — press Enter again to search.
+  const box = document.getElementById("addressSuggestions");
+  if (box.style.display === "block" && box.firstElementChild) {
+    e.preventDefault();
+    box.firstElementChild.dispatchEvent(new Event("mousedown"));
+    return;
+  }
+  e.preventDefault();
+  document.getElementById("searchBtn").click();
+});
+
+document.getElementById("customerName").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  document.getElementById("searchBtn").click();
+});
+
+document.getElementById("topX").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  document.getElementById("searchBtn").click();
+});
+
+document.getElementById("topX").addEventListener("change", saveSettings);
+document.querySelectorAll(".checkbox-item input").forEach(cb => cb.addEventListener("change", saveSettings));
+applySettings();
+
+document.getElementById("searchBtn").addEventListener("click", () => performSearch("searchBtn", false));
+document.getElementById("findOwnedBtn").addEventListener("click", () => performSearch("findOwnedBtn", true));
+
+document.getElementById("logFilterInput").addEventListener("input", () => renderLog());
+
+document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+document.getElementById("exportHtmlBtn").addEventListener("click", exportHtml);
+
+document.getElementById("importCsvBtn").addEventListener("click", () => {
+  document.getElementById("importCsvFile").click();
+});
+
+document.getElementById("importCsvFile").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  e.target.value = ""; // reset so the same file can be re-imported later if needed
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const imported = parseLogCsv(reader.result);
+      if (!imported.length) {
+        showLogActionStatus("No rows found to import.");
+        return;
+      }
+      // Skip rows that already exist (by content, since imports never carry
+      // the app-generated _id) — both against the existing log and against
+      // earlier rows in this same file, so re-importing a file (or a file
+      // containing repeated rows) doesn't pile up duplicates.
+      const existing = loadLog();
+      const seen = new Set(existing.map(entrySignature));
+      const newRows = [];
+      let dupCount = 0;
+      imported.forEach(row => {
+        const sig = entrySignature(row);
+        if (seen.has(sig)) { dupCount++; return; }
+        seen.add(sig);
+        newRows.push(row);
+      });
+
+      saveLog(existing.concat(newRows)); // append only — existing entries are never touched
+      renderLog();
+
+      let msg;
+      if (newRows.length === 0) {
+        msg = `No new referrals imported — all ${imported.length} row${imported.length === 1 ? "" : "s"} already existed in the log.`;
+      } else if (dupCount > 0) {
+        msg = `Imported ${newRows.length} referral${newRows.length === 1 ? "" : "s"}. Skipped ${dupCount} duplicate${dupCount === 1 ? "" : "s"} already in the log. All existing entries were kept.`;
+      } else {
+        msg = `Imported ${newRows.length} referral${newRows.length === 1 ? "" : "s"}. All existing entries were kept.`;
+      }
+      showLogActionStatus(msg);
+    } catch (err) {
+      showLogActionStatus("Import failed: " + err.message);
+    }
+  };
+  reader.onerror = () => showLogActionStatus("Could not read that file.");
+  reader.readAsText(file);
+});
+
+// Clear Log requires typing "CLEAR" (not just clicking through a dialog) and
+// automatically downloads a CSV backup first, so an accidental clear can't
+// silently destroy data.
+document.getElementById("clearLogBtn").addEventListener("click", () => {
+  const log = loadLog();
+  if (!log.length) {
+    showLogActionStatus("The log is already empty.");
+    return;
+  }
+  const input = document.getElementById("clearConfirmInput");
+  document.getElementById("clearConfirmMsg").textContent =
+    `This will permanently delete ${log.length} referral${log.length === 1 ? "" : "s"}. A backup CSV will download automatically first. Type CLEAR below to confirm.`;
+  input.value = "";
+  document.getElementById("clearConfirmBtn").disabled = true;
+  document.getElementById("clearConfirmPanel").style.display = "block";
+  input.focus();
+});
+
+document.getElementById("clearConfirmInput").addEventListener("input", (e) => {
+  document.getElementById("clearConfirmBtn").disabled = e.target.value.trim().toUpperCase() !== "CLEAR";
+});
+
+document.getElementById("clearCancelBtn").addEventListener("click", () => {
+  document.getElementById("clearConfirmPanel").style.display = "none";
+});
+
+document.getElementById("clearConfirmBtn").addEventListener("click", () => {
+  exportCsv(); // automatic backup before destroying anything
+  localStorage.removeItem(LOG_KEY);
+  renderLog();
+  document.getElementById("clearConfirmPanel").style.display = "none";
+  showLogActionStatus("Log cleared. A backup (backfit_referral_log.csv) was downloaded automatically.");
+});
+
+document.getElementById("dataFreshnessNote").textContent = `Location data last verified: ${DATA_LAST_VERIFIED}.`;
+renderLog();
+</script>
+
+</body>
+</html>
