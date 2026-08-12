@@ -3,57 +3,79 @@
 <head>
 <meta charset="UTF-8">
 <title>Referral Finder — Feature Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Karla:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --navy: #0d2a4d;
-    --blue: #1e88d6;
-    --bg: #f4f6f9;
+    --ink: #16233a;
+    --ink-soft: #57685f;
+    --paper: #f1f4f2;
     --card: #ffffff;
-    --text: #1b2a3a;
-    --muted: #5c6b7a;
-    --border: #dfe5ec;
-    --owned: #c99a1e;
+    --line: #dbe3de;
+    --accent: #0b6870;
+    --owned: #a9762c;
+    --font-display: 'Manrope', -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-body: 'Karla', -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
+    font-family: var(--font-body);
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
   }
-  header { background: var(--navy); color: #fff; padding: 26px 24px; text-align: center; }
-  header h1 { margin: 0 0 6px; font-size: 1.5rem; }
-  header p { margin: 0; color: #b9c9db; font-size: 0.88rem; }
-  main { max-width: 760px; margin: 0 auto; padding: 24px; }
+  header { background: var(--ink); color: #fff; padding: 28px 24px 24px; text-align: center; }
+  .brandmark { display: flex; justify-content: center; gap: 4px; margin-bottom: 12px; }
+  .brandmark span { display: block; height: 6px; border-radius: 3px; background: var(--owned); }
+  .brandmark span:nth-child(1) { width: 30px; }
+  .brandmark span:nth-child(2) { width: 23px; }
+  .brandmark span:nth-child(3) { width: 18px; }
+  .brandmark span:nth-child(4) { width: 23px; }
+  .brandmark span:nth-child(5) { width: 30px; }
+  header h1 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; letter-spacing: -0.01em; }
+  header p { margin: 0; color: #b7c3c2; font-size: 0.88rem; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 24px; }
   section.panel {
     background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px 24px;
-    margin-bottom: 20px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
   }
   section.panel h2 {
-    font-size: 1.02rem;
-    color: var(--navy);
-    border-bottom: 2px solid var(--navy);
-    padding-bottom: 6px;
-    margin: 0 0 14px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--ink);
+    margin: 0 0 8px;
   }
-  .feature { margin-bottom: 14px; }
+  .vert-rule {
+    height: 5px;
+    max-width: 220px;
+    margin: 0 0 16px;
+    border-radius: 3px;
+    background-image: repeating-linear-gradient(to right, var(--ink) 0 9px, transparent 9px 15px);
+    opacity: 0.22;
+  }
+  .feature { margin-bottom: 15px; }
   .feature:last-child { margin-bottom: 0; }
-  .feature .fname { font-weight: 700; font-size: 0.92rem; color: var(--text); }
-  .feature .fdesc { font-size: 0.87rem; color: var(--muted); margin-top: 2px; }
-  .feature .fdesc b { color: var(--text); font-weight: 600; }
-  footer { text-align: center; padding: 18px; color: var(--muted); font-size: 0.78rem; }
+  .feature .fname { font-family: var(--font-display); font-weight: 700; font-size: 0.92rem; color: var(--ink); }
+  .feature .fdesc { font-size: 0.87rem; color: var(--ink-soft); margin-top: 3px; }
+  .feature .fdesc b { color: var(--ink); font-weight: 600; }
+  footer { text-align: center; padding: 20px; color: var(--ink-soft); font-size: 0.78rem; }
   .pill {
     display: inline-block;
-    font-size: 0.62rem;
+    font-family: var(--font-display);
+    font-size: 0.6rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.03em;
-    padding: 1px 8px;
-    border-radius: 999px;
+    padding: 2px 9px;
+    border-radius: 3px;
     background: var(--owned);
     color: #fff;
     margin-left: 6px;
@@ -64,6 +86,7 @@
 <body>
 
 <header>
+  <div class="brandmark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   <h1>BackFit Referral Finder — Feature Guide</h1>
   <p>What each feature does and how to use it</p>
 </header>
@@ -72,6 +95,7 @@
 
   <section class="panel">
     <h2>1. Finding a Location</h2>
+    <div class="vert-rule" aria-hidden="true"></div>
 
     <div class="feature">
       <div class="fname">Two search buttons</div>
@@ -121,6 +145,7 @@
 
   <section class="panel">
     <h2>2. Referral Tracking Log</h2>
+    <div class="vert-rule" aria-hidden="true"></div>
 
     <div class="feature">
       <div class="fname">Automatic logging</div>
@@ -160,6 +185,7 @@
 
   <section class="panel">
     <h2>3. Good to Know</h2>
+    <div class="vert-rule" aria-hidden="true"></div>
 
     <div class="feature">
       <div class="fname">Fully portable</div>
