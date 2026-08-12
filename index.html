@@ -316,7 +316,7 @@
         </label>
         <label class="checkbox-item">
           <input type="checkbox" value="medical">
-          <span><span class="cname">Medical</span><br><span class="cdesc">All BackFit locations — both Chiro/Med/Rehab and PT/Med</span></span>
+          <span><span class="cname">Medical</span><br><span class="cdesc">All BackFit locations: both Chiro/Med/Rehab and PT/Med</span></span>
         </label>
         <label class="checkbox-item">
           <input type="checkbox" value="rehab">
@@ -362,7 +362,7 @@
     <div class="log-actions">
       <button class="btn-secondary btn-small" id="exportHtmlBtn">Export as HTML</button>
       <button class="btn-secondary btn-small" id="exportCsvBtn">Export as Text (CSV)</button>
-      <button class="btn-secondary btn-small" id="importCsvBtn" title="Import a previously-exported CSV. Adds to the current log — nothing existing is changed or removed.">Import CSV</button>
+      <button class="btn-secondary btn-small" id="importCsvBtn" title="Import a previously-exported CSV. It only adds to the current log: nothing existing changes or disappears.">Import CSV</button>
       <input type="file" id="importCsvFile" accept=".csv,text/csv" style="display:none;">
       <button class="btn-danger btn-small" id="clearLogBtn">Clear Log</button>
       <span class="log-count" id="logCount">0 referrals logged</span>
@@ -413,7 +413,7 @@
 </main>
 
 <footer>
-  Geocoding via OpenStreetMap Nominatim. Driving distances via OSRM. Location data compiled from backfithealth.com, healthimages.com, mdpain.net, and denverdiagnosticpain.com. Tracking log is stored locally in this browser only — export regularly to back up.<br>
+  Geocoding via OpenStreetMap Nominatim. Driving distances via OSRM. Location data compiled from backfithealth.com, healthimages.com, mdpain.net, and denverdiagnosticpain.com. The tracking log stays local to this browser only, so export regularly to back it up.<br>
   <span id="dataFreshnessNote"></span>
 </footer>
 
@@ -693,7 +693,7 @@ function formatDistanceMain(info) {
 function formatDistanceLabel(info) {
   return info.mode === "drive" && info.minutes != null
     ? `≈${Math.round(info.minutes)} min drive`
-    : "straight-line — drive route unavailable";
+    : "straight-line, drive route unavailable";
 }
 function formatDistanceForLog(info) {
   return info.mode === "drive" && info.minutes != null
@@ -814,12 +814,12 @@ function renderResults(selectedCategories, x, restrictToPreferred) {
   if (lastDistanceFallback.fullFallback) {
     const banner = document.createElement("p");
     banner.style.cssText = "text-align:center; font-size:0.85rem; color:var(--danger); font-weight:600; margin:0 0 20px;";
-    banner.textContent = "Driving distance service unavailable — all distances below are straight-line, not drive distance.";
+    banner.textContent = "Driving distance service unavailable: all distances below are straight-line, not drive distance.";
     container.appendChild(banner);
   } else if (lastDistanceFallback.partialFallback) {
     const banner = document.createElement("p");
     banner.style.cssText = "text-align:center; font-size:0.85rem; color:var(--danger); font-weight:600; margin:0 0 20px;";
-    banner.textContent = "Some locations show straight-line distance — a driving route to them was unavailable.";
+    banner.textContent = "Some locations show straight-line distance because a driving route to them was unavailable.";
     container.appendChild(banner);
   }
 
@@ -975,7 +975,7 @@ function showMatchStatus(geo) {
   if (geo.precise) {
     showStatus(`Matched: ${geo.matched}`, "info");
   } else {
-    showStatus(`Matched (address may be incomplete — verify before use): ${geo.matched}`, "error");
+    showStatus(`Matched (address may be incomplete, verify before use): ${geo.matched}`, "error");
   }
 }
 
@@ -1456,9 +1456,9 @@ document.getElementById("importCsvFile").addEventListener("change", (e) => {
 
       let msg;
       if (newRows.length === 0) {
-        msg = `No new referrals imported — all ${imported.length} row${imported.length === 1 ? "" : "s"} already existed in the log.`;
+        msg = `No new referrals imported: all ${imported.length} row${imported.length === 1 ? "" : "s"} already existed in the log.`;
       } else if (dupCount > 0) {
-        msg = `Imported ${newRows.length} referral${newRows.length === 1 ? "" : "s"}. Skipped ${dupCount} duplicate${dupCount === 1 ? "" : "s"} already in the log. All existing entries were kept.`;
+        msg = `Imported ${newRows.length} referral${newRows.length === 1 ? "" : "s"}. Skipped ${dupCount} duplicate${dupCount === 1 ? "" : "s"} already in the log. The import kept every existing entry.`;
       } else {
         msg = `Imported ${newRows.length} referral${newRows.length === 1 ? "" : "s"}. All existing entries were kept.`;
       }
