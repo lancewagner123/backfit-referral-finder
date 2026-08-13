@@ -1203,7 +1203,10 @@ function startEditRow(tr) {
 }
 
 function csvEscape(v) {
-  const s = String(v ?? "");
+  let s = String(v ?? "");
+  // Neutralize spreadsheet formula triggers (=, +, -, @) so Excel/Sheets
+  // treats the cell as text instead of evaluating it as a formula on open.
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
@@ -1219,8 +1222,8 @@ function exportHtml() {
   const log = loadLog();
   const rows = log.map(e => `
     <tr>
-      <td>${e.date}</td><td>${e.time}</td><td>${e.customerName}</td><td>${e.customerAddress}</td>
-      <td>${e.service}</td><td>${e.locationName}</td><td>${e.company}</td><td>${e.ownership}</td><td>${e.distance}</td>
+      <td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.time)}</td><td>${escapeHtml(e.customerName)}</td><td>${escapeHtml(e.customerAddress)}</td>
+      <td>${escapeHtml(e.service)}</td><td>${escapeHtml(e.locationName)}</td><td>${escapeHtml(e.company)}</td><td>${escapeHtml(e.ownership)}</td><td>${escapeHtml(e.distance)}</td>
     </tr>`).join("");
   const html = `<!DOCTYPE html>
 <html><head><meta charset="UTF-8"><title>BackFit Referral Log</title>
